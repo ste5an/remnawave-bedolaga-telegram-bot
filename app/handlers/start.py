@@ -3070,8 +3070,12 @@ async def get_main_menu_text(user, texts, db: AsyncSession):
 
 
 async def get_main_menu_text_simple(user_name, texts, db: AsyncSession):
+    from app.handlers.menu import build_main_menu_placeholders
+
     base_text = texts.MAIN_MENU.format(
-        user_name=html.escape(user_name or ''), subscription_status=_get_subscription_status_simple(texts)
+        user_name=html.escape(user_name or ''),
+        subscription_status=_get_subscription_status_simple(texts),
+        **build_main_menu_placeholders(None, texts, include_subscription=False),
     )
 
     action_prompt = texts.t('MAIN_MENU_ACTION_PROMPT', 'Выберите действие:')

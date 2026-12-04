@@ -1397,6 +1397,53 @@ async def _get_multi_tariff_status(user, texts, db: AsyncSession) -> tuple[str, 
     return status_text, ''
 
 
+_MENU_EMPTY_VALUE = '—'
+
+
+def build_main_menu_placeholders(user, texts, *, tariff=None, include_subscription: bool = True) -> dict[str, str]:
+    """Extra MAIN_MENU placeholders built from data already loaded for the menu.
+
+    Upstream MAIN_MENU texts use only {user_name} and {subscription_status}; these
+    keys let a custom locale show a richer profile block. Unused kwargs are ignored
+    by ``str.format``, so passing them is harmless. No extra DB/panel calls here.
+    """
+    telegram_id = getattr(user, 'telegram_id', None)
+    balance_kopeks = getattr(user, 'balance_kopeks', 0)
+    if not isinstance(balance_kopeks, int):
+        balance_kopeks = 0
+
+    placeholders = {
+        'user_id': str(telegram_id) if isinstance(telegram_id, int) else _MENU_EMPTY_VALUE,
+        'balance': texts.format_price(balance_kopeks),
+        'tariff': _MENU_EMPTY_VALUE,
+        'device_limit': _MENU_EMPTY_VALUE,
+        'traffic': _MENU_EMPTY_VALUE,
+    }
+
+    tariff_name = getattr(tariff, 'name', None)
+    if isinstance(tariff_name, str) and tariff_name:
+        placeholders['tariff'] = html.escape(tariff_name)
+
+    subscription = getattr(user, 'subscription', None) if include_subscription else None
+    if subscription is None or (getattr(subscription, 'actual_status', '') or '').lower() == 'pending':
+        return placeholders
+
+    device_limit = getattr(subscription, 'device_limit', None)
+    if isinstance(device_limit, int) and device_limit > 0:
+        placeholders['device_limit'] = str(device_limit)
+
+    traffic_limit = getattr(subscription, 'traffic_limit_gb', None)
+    traffic_used = getattr(subscription, 'traffic_used_gb', None) or 0.0
+    if isinstance(traffic_limit, int) and isinstance(traffic_used, int | float):
+        from app.utils.formatters import format_traffic_usage
+
+        placeholders['traffic'] = format_traffic_usage(
+            float(traffic_used), traffic_limit, getattr(texts, 'language', None) or 'ru'
+        )
+
+    return placeholders
+
+
 async def get_main_menu_text(user, texts, db: AsyncSession):
     from app.config import settings
 
@@ -1407,6 +1454,8 @@ async def get_main_menu_text(user, texts, db: AsyncSession):
         base_text = texts.MAIN_MENU.format(
             user_name=html.escape(user.full_name or ''),
             subscription_status=subscriptions_status,
+            # Several subscriptions: per-subscription values would be ambiguous.
+            **build_main_menu_placeholders(user, texts, include_subscription=False),
         )
 
         if tariff_info_block:
@@ -1434,6 +1483,7 @@ async def get_main_menu_text(user, texts, db: AsyncSession):
         base_text = texts.MAIN_MENU.format(
             user_name=html.escape(user.full_name or ''),
             subscription_status=_get_subscription_status(user, texts, is_daily_tariff),
+            **build_main_menu_placeholders(user, texts, tariff=tariff),
         )
 
         if tariff_info_block:
