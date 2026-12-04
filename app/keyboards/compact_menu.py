@@ -104,6 +104,9 @@ def get_compact_main_menu_keyboard(
         ]
     )
 
+    # Как и в обычном меню, промокод доступен всегда.
+    rows.append([InlineKeyboardButton(text=texts.MENU_PROMOCODE, callback_data='menu_promocode')])
+
     if resume_callback:
         rows.append([InlineKeyboardButton(text=texts.RETURN_TO_SUBSCRIPTION_CHECKOUT, callback_data=resume_callback)])
 

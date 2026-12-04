@@ -78,6 +78,7 @@ def test_main_menu_with_active_subscription(monkeypatch):
     assert all(len(row) == 1 for row in markup.inline_keyboard)
     assert _callbacks(markup) == [
         'cmp_pay',
+        'menu_promocode',
         'cmp_dev',
         'menu_subscription',
         'menu_referrals',
@@ -89,12 +90,13 @@ def test_main_menu_with_active_subscription(monkeypatch):
     assert styles['cmp_dev'] == 'success'
     assert styles['menu_subscription'] == 'success'
     assert styles['menu_referrals'] is None
+    assert styles['menu_promocode'] is None
 
 
 def test_main_menu_without_subscription_hides_key_and_device():
     markup = kb.get_compact_main_menu_keyboard('ru', is_admin=True)
     callbacks = _callbacks(markup)
-    assert callbacks[0] == 'cmp_pay'
+    assert callbacks[:2] == ['cmp_pay', 'menu_promocode']
     assert 'menu_subscription' not in callbacks
     assert 'cmp_dev' not in callbacks
     assert callbacks[-1] == 'admin_panel'
@@ -133,7 +135,7 @@ def test_get_main_menu_keyboard_dispatches_to_compact(monkeypatch):
     markup = inline.get_main_menu_keyboard(
         'ru', has_active_subscription=True, subscription_is_active=True, subscription=subscription
     )
-    assert _callbacks(markup)[:3] == ['cmp_pay', 'cmp_dev', 'menu_subscription']
+    assert _callbacks(markup)[:4] == ['cmp_pay', 'menu_promocode', 'cmp_dev', 'menu_subscription']
 
     monkeypatch.setattr(settings, 'MAIN_MENU_COMPACT_ENABLED', False)
     classic = inline.get_main_menu_keyboard('ru')
