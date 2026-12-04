@@ -1444,6 +1444,27 @@ def build_main_menu_placeholders(user, texts, *, tariff=None, include_subscripti
     return placeholders
 
 
+COMPACT_HINT_DAYS = 3
+
+
+def build_compact_status_hint(user, texts, is_daily_tariff: bool = False) -> str:
+    """Quote block under the compact main menu when the VPN needs paying for.
+
+    Shown without a subscription, when it is expired/disabled, or when it ends
+    within COMPACT_HINT_DAYS days. Empty string otherwise.
+    """
+    subscription = getattr(user, 'subscription', None)
+    status = (getattr(subscription, 'actual_status', '') or '').lower() if subscription else ''
+    needs_payment = subscription is None or status in {'pending', 'expired', 'disabled'}
+    if not needs_payment and status in {'active', 'trial'} and not is_daily_tariff:
+        end_date = getattr(subscription, 'end_date', None)
+        needs_payment = end_date is not None and local_days_until(end_date, datetime.now(UTC)) <= COMPACT_HINT_DAYS
+    if not needs_payment:
+        return ''
+    hint = texts.t('COMPACT_MENU_PAY_HINT', 'Оплатите подписку, чтобы VPN продолжал работать')
+    return f'<blockquote>{hint}</blockquote>' if hint else ''
+
+
 async def get_main_menu_text(user, texts, db: AsyncSession):
     from app.config import settings
 
@@ -1485,6 +1506,10 @@ async def get_main_menu_text(user, texts, db: AsyncSession):
             subscription_status=_get_subscription_status(user, texts, is_daily_tariff),
             **build_main_menu_placeholders(user, texts, tariff=tariff),
         )
+        if settings.MAIN_MENU_COMPACT_ENABLED:
+            hint = build_compact_status_hint(user, texts, is_daily_tariff)
+            if hint:
+                base_text = f'{base_text.rstrip()}\n\n{hint}'
 
         if tariff_info_block:
             action_prompt_text = texts.t('MAIN_MENU_ACTION_PROMPT', 'Выберите действие:')

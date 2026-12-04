@@ -1240,6 +1240,12 @@ class Settings(BaseSettings):
     ETOPLATEZHI_CARD_DISPLAY_NAME: str = 'Карта (Etoplatezhi)'
 
     MAIN_MENU_MODE: str = 'default'  # 'default' | 'cabinet'
+    # Компактное классическое меню: одна кнопка в ряд, экран выбора периода оплаты
+    # (режим тарифов), мастер подключения устройства и короткий экран рефералов.
+    # Работает в MAIN_MENU_MODE=default без rich-меню (MAIN_MENU_RICH_ENABLED=false).
+    MAIN_MENU_COMPACT_ENABLED: bool = False
+    # Ссылка кнопки «Новости» в компактном меню (например, https://t.me/channel). Пусто — без кнопки.
+    MAIN_MENU_COMPACT_NEWS_URL: str = ''
     # Rich-меню (Bot API 10.1): заголовки, таблица подписок, details-блоки, tg-time.
     # Требует telegram-bot-api с Bot API 10.1+; при недоступности бот сам откатывается
     # на классический рендер до рестарта. В rich-режиме главное меню идёт без логотипа.

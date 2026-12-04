@@ -7,6 +7,7 @@ from app.config import settings
 from app.handlers import (
     balance,
     common,
+    compact_menu,
     contests as user_contests,
     menu,
     polls as user_polls,
@@ -188,6 +189,7 @@ async def setup_bot() -> tuple[Bot, Dispatcher]:
     support.register_command_handlers(dp)
     start.register_handlers(dp)
     menu.register_handlers(dp)
+    compact_menu.register_handlers(dp)
     subscription.register_handlers(dp)
     register_gift_handlers(dp)
     balance.register_balance_handlers(dp)

@@ -666,6 +666,32 @@ def get_main_menu_keyboard(
             balance_kopeks=balance_kopeks,
         )
 
+    if settings.MAIN_MENU_COMPACT_ENABLED:
+        from app.keyboards.compact_menu import get_compact_main_menu_keyboard
+
+        resume_callback = None
+        if show_resume_checkout or has_saved_cart:
+            resume_callback = 'return_to_saved_cart' if has_saved_cart else 'subscription_resume_checkout'
+        has_subscription = bool(subscription) and (
+            (getattr(subscription, 'actual_status', '') or '').lower() != 'pending'
+        )
+        markup = get_compact_main_menu_keyboard(
+            language,
+            is_admin=is_admin,
+            is_moderator=is_moderator,
+            has_subscription=has_subscription,
+            subscription_is_active=has_active_subscription and subscription_is_active,
+            show_trial=(
+                not has_had_paid_subscription
+                and not has_active_subscription
+                and settings.TRIAL_DURATION_DAYS > 0
+                and settings.TRIAL_DISABLED_FOR != 'all'
+            ),
+            resume_callback=resume_callback,
+            custom_buttons=custom_buttons,
+        )
+        return add_subscription_mirror_selector(markup, subscription, language)
+
     if settings.DEBUG:
         logger.debug(
             'DEBUG KEYBOARD',
