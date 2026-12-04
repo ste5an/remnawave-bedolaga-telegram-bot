@@ -11,6 +11,7 @@ from app.database.models import User
 from app.localization.loader import DEFAULT_LANGUAGE
 from app.localization.texts import get_texts
 from app.utils.legacy_subscription import is_legacy_subscription as _legacy_subscription
+from app.utils.menu_button_styles import CONNECT_STYLE_KEY, apply_button_styles
 from app.utils.miniapp_buttons import build_miniapp_or_callback_button
 from app.utils.price_display import PriceInfo, format_price_button
 from app.utils.pricing_utils import (
@@ -25,6 +26,18 @@ from app.utils.subscription_utils import (
 
 
 logger = structlog.get_logger(__name__)
+
+
+def _apply_menu_button_styles(markup: InlineKeyboardMarkup, texts) -> InlineKeyboardMarkup:
+    """Colour classic-menu buttons from MENU_BUTTON_STYLES (no-op when unset)."""
+    styles = settings.get_menu_button_styles()
+    if not styles:
+        return markup
+    return apply_button_styles(
+        markup,
+        styles,
+        text_aliases={texts.t('CONNECT_BUTTON', '🔗 Подключиться'): CONNECT_STYLE_KEY},
+    )
 
 
 def add_subscription_mirror_selector(
@@ -868,7 +881,8 @@ def get_main_menu_keyboard(
             [InlineKeyboardButton(text=get_texts(language).t('MODERATION_BUTTON'), callback_data='moderator_panel')]
         )
 
-    return add_subscription_mirror_selector(InlineKeyboardMarkup(inline_keyboard=keyboard), subscription, language)
+    markup = _apply_menu_button_styles(InlineKeyboardMarkup(inline_keyboard=keyboard), texts)
+    return add_subscription_mirror_selector(markup, subscription, language)
 
 
 def get_info_menu_keyboard(
@@ -1395,7 +1409,8 @@ def get_subscription_keyboard(
 
     keyboard.append([InlineKeyboardButton(text=texts.BACK, callback_data='back_to_menu')])
 
-    return add_subscription_mirror_selector(InlineKeyboardMarkup(inline_keyboard=keyboard), subscription, language)
+    markup = _apply_menu_button_styles(InlineKeyboardMarkup(inline_keyboard=keyboard), texts)
+    return add_subscription_mirror_selector(markup, subscription, language)
 
 
 def get_payment_methods_keyboard_with_cart(
@@ -1714,7 +1729,7 @@ def get_balance_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMark
         )
     keyboard.append([InlineKeyboardButton(text=texts.BACK, callback_data='back_to_menu')])
 
-    return InlineKeyboardMarkup(inline_keyboard=keyboard)
+    return _apply_menu_button_styles(InlineKeyboardMarkup(inline_keyboard=keyboard), texts)
 
 
 def _payment_callback_method(data: str) -> str:

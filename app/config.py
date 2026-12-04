@@ -1274,6 +1274,12 @@ class Settings(BaseSettings):
     USER_ACTION_LOG_RETENTION_DAYS: int = 90
     # Стиль кнопок Cabinet: primary (синий), success (зелёный), danger (красный), '' (по умолчанию для каждой секции)
     CABINET_BUTTON_STYLE: str = ''
+    # Цвета кнопок классического меню (Bot API 9.4) по callback_data кнопки:
+    # 'menu_buy:primary,subscription_connect:success' или JSON {"menu_buy": "primary"}.
+    # Стили: primary (синий), success (зелёный), danger (красный). Действует на главное
+    # меню, экран подписки и экран баланса; кнопка «Подключиться» в режимах link/miniapp
+    # (без callback_data) берёт стиль ключа subscription_connect. Пусто — как раньше.
+    MENU_BUTTON_STYLES: str = ''
     CONNECT_BUTTON_MODE: str = 'miniapp_subscription'
     # Trusted alternate subscription origins: Label|https://mirror.example;Label2|https://other.example
     SUBSCRIPTION_MIRROR_LINKS: str = ''
@@ -2540,6 +2546,12 @@ class Settings(BaseSettings):
         if cabinet_link:
             return cabinet_link
         return self.get_bot_referral_link(referral_code, bot_username)
+
+    def get_menu_button_styles(self) -> dict[str, str]:
+        """Parse MENU_BUTTON_STYLES into {callback_data: style}; invalid entries are skipped."""
+        from app.utils.menu_button_styles import parse_button_styles
+
+        return parse_button_styles(self.MENU_BUTTON_STYLES)
 
     def get_bot_referral_link(self, referral_code: str, bot_username: str | None = None) -> str:
         """Always return the Telegram bot deep link for a referral code."""

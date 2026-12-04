@@ -89,7 +89,7 @@
   Функции: `create_bot` — Create a Bot instance with SOCKS5 proxy and/or custom Telegram API server.
 - `app/cabinet/`
 - `app/config.py` — Python-модуль
-  Классы: `Settings` (423 методов)
+  Классы: `Settings` (424 методов)
   Функции: `transliterate_cyrillic` — Заменяет кириллические буквы латинскими, сохраняя регистр («Шмель» → «Shmel»)., `set_period_prices_from_db` — Устанавливает периоды/цены из БД., `get_db_period_prices` — Возвращает периоды/цены из БД если они загружены., `clear_db_period_prices` — Очищает кеш цен из тарифов (при переключении в classic mode)., `refresh_period_prices` — Rebuild cached period price mapping., `refresh_classic_period_prices` — Rebuild CLASSIC_PERIOD_PRICES from current settings., `get_traffic_prices`, `refresh_traffic_prices`
 - `app/database/`
 - `app/external/`
@@ -2426,6 +2426,9 @@
 - `app/utils/markdown_to_telegram.py` — Python-модуль
   Классы: нет
   Функции: `github_markdown_to_telegram_html` — Convert GitHub-flavored Markdown to Telegram HTML., `truncate_for_blockquote` — Truncate description HTML to fit within Telegram message limit inside a blockquote.
+- `app/utils/menu_button_styles.py` — Python-модуль
+  Классы: нет
+  Функции: `parse_button_styles` — Разобрать значение настройки в ``{callback_data: style}``., `apply_button_styles` — Раскрасить кнопки без стиля по карте ``styles``.
 - `app/utils/menu_layout_cache.py` — Python-модуль
   Классы: нет
   Функции: `get_cached_menu_layout` — Return the current layout config (DB overrides + defaults)., `load_menu_layout_cache` — Load menu layout from DB and refresh the module cache.
@@ -6375,6 +6378,9 @@
 - `tests/utils/test_logo_resize_tempdir.py` — Python-модуль
   Классы: нет
   Функции: `test_oversized_logo_resized_into_writable_tempdir`, `test_small_logo_returned_unchanged`
+- `tests/utils/test_menu_button_styles.py` — Python-модуль
+  Классы: нет
+  Функции: `test_parse_button_styles`, `test_apply_keeps_explicit_style_and_strips_sub_suffix`, `test_apply_without_styles_returns_same_markup`, `classic_menu`, `test_main_menu_unchanged_by_default`, `test_main_menu_active_subscription_styles`, `test_main_menu_buy_button_is_primary`, `test_subscription_and_balance_screens`
 - `tests/utils/test_min_device_limit.py` — Python-модуль
   Классы: нет
   Функции: `test_default_floor_is_tariff_device_limit`, `test_opt_in_restores_previous_behaviour` — Флаг возвращает прежний минимум 1 — для тех, кому нужно самоограничение., `test_without_usable_tariff_limit_floor_is_one` — Классический режим и битые значения не должны блокировать уменьшение., `test_no_tariff_at_all_floor_is_one`, `test_keyboard_hides_values_below_tariff_limit` — Кнопки с запрещёнными значениями не должны показываться вовсе., `test_keyboard_offers_lower_values_when_opted_in`
