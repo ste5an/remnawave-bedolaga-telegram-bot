@@ -17,6 +17,7 @@ async def test_create_invite_message_wraps_links_in_code(monkeypatch):
 
     async def fake_edit(callback, text, keyboard):
         captured['text'] = text
+        captured['keyboard'] = keyboard
 
     monkeypatch.setattr(ref, 'edit_or_answer_photo', fake_edit)
     # get_*_referral_link are methods on the Settings class — patch on the class.
@@ -45,6 +46,65 @@ async def test_create_invite_message_wraps_links_in_code(monkeypatch):
     assert '&lt;code&gt;' not in html
     # Still rendered inside the copyable quote.
     assert '<blockquote>' in html and '</blockquote>' in html
+    # Share buttons are off by default: only the Back button.
+    assert [[b.callback_data for b in row] for row in captured['keyboard'].inline_keyboard] == [['menu_referrals']]
+
+
+def _patch_invite_links(monkeypatch):
+    monkeypatch.setattr(
+        type(ref.settings), 'get_bot_referral_link', lambda self, code, bot: 'https://t.me/bot?start=ref_X'
+    )
+    monkeypatch.setattr(type(ref.settings), 'get_cabinet_referral_link', lambda self, code: None)
+    monkeypatch.setattr(ref.settings, 'REFERRAL_FIRST_TOPUP_BONUS_KOPEKS', 0)
+
+
+def _invite_callback():
+    callback = MagicMock()
+    callback.bot = MagicMock()
+    callback.bot.get_me = AsyncMock(return_value=SimpleNamespace(username='bot'))
+    callback.answer = AsyncMock()
+    return callback
+
+
+async def test_create_invite_message_share_buttons(monkeypatch):
+    captured = {}
+
+    async def fake_edit(callback, text, keyboard):
+        captured['text'] = text
+        captured['keyboard'] = keyboard
+
+    monkeypatch.setattr(ref, 'edit_or_answer_photo', fake_edit)
+    monkeypatch.setattr(ref.settings, 'REFERRAL_SHARE_BUTTONS_ENABLED', True)
+    _patch_invite_links(monkeypatch)
+
+    await ref.create_invite_message(_invite_callback(), SimpleNamespace(referral_code='X', language='ru'), None)
+
+    rows = captured['keyboard'].inline_keyboard
+    copy_button, share_button = rows[0]
+    assert copy_button.text == '📋 Скопировать ссылку'
+    assert copy_button.copy_text.text == 'https://t.me/bot?start=ref_X'
+    assert share_button.text == '📤 Поделиться'
+    assert share_button.url.startswith('https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fbot%3Fstart%3Dref_X&text=')
+    assert rows[-1][0].callback_data == 'menu_referrals'
+    # The copyable <code> invite text is unchanged.
+    assert '<code>https://t.me/bot?start=ref_X</code>' in captured['text']
+
+
+def test_referral_keyboard_share_row(monkeypatch):
+    from app.keyboards.inline import get_referral_keyboard
+
+    link = 'https://t.me/bot?start=ref_X'
+    monkeypatch.setattr(ref.settings, 'REFERRAL_SHARE_BUTTONS_ENABLED', False)
+    assert get_referral_keyboard('en', referral_link=link).inline_keyboard[0][0].callback_data == (
+        'referral_create_invite'
+    )
+
+    monkeypatch.setattr(ref.settings, 'REFERRAL_SHARE_BUTTONS_ENABLED', True)
+    first_row = get_referral_keyboard('en', referral_link=link).inline_keyboard[0]
+    assert [b.text for b in first_row] == ['📋 Copy link', '📤 Share']
+    assert first_row[0].copy_text.text == link
+    # Without a link nothing is added.
+    assert get_referral_keyboard('en').inline_keyboard[0][0].callback_data == 'referral_create_invite'
 
 
 async def test_referral_qr_cache_tracks_link_and_owner(monkeypatch, tmp_path):

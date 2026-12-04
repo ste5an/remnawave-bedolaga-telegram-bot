@@ -933,6 +933,8 @@
   "COUNTRY_NOT_AVAILABLE_PROMOGROUP": "❌ Сервер недоступний для вашої промогрупи",
   "CREATE_INVITE": "📝 Створити запрошення",
   "CREATE_INVITE_BUTTON": "📝 Створити запрошення",
+  "REFERRAL_COPY_LINK_BUTTON": "📋 Скопіювати посилання",
+  "REFERRAL_SHARE_TEXT": "🎉 Приєднуйся до VPN сервісу!",
   "CREATE_TICKET_BUTTON": "🎫 Створити тікет",
   "CUSTOM_MINIAPP_URL_NOT_SET": "⚠ Кастомне посилання для міні-додатку не налаштоване",
   "DELETE_MESSAGE": "🗑 Видалити",

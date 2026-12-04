@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database.models import User
-from app.keyboards.inline import get_referral_keyboard
+from app.keyboards.inline import get_referral_keyboard, get_referral_share_row
 from app.keyboards.withdrawal import get_withdrawal_request_keyboard
 from app.localization.texts import get_texts
 from app.services.admin_notification_service import AdminNotificationService, NotificationCategory
@@ -347,7 +347,7 @@ async def show_referral_info(callback: types.CallbackQuery, db_user: User, db: A
     await edit_or_answer_photo(
         callback,
         referral_text,
-        get_referral_keyboard(db_user.language),
+        get_referral_keyboard(db_user.language, referral_link=bot_referral_link),
     )
     await callback.answer()
 
@@ -694,11 +694,12 @@ async def create_invite_message(callback: types.CallbackQuery, db_user: User, db
         cabinet_block=cabinet_block,
     )
 
-    keyboard = types.InlineKeyboardMarkup(
-        inline_keyboard=[
-            [types.InlineKeyboardButton(text=texts.BACK, callback_data='menu_referrals')],
-        ]
-    )
+    keyboard_rows = []
+    share_row = get_referral_share_row(bot_referral_link, texts)
+    if share_row:
+        keyboard_rows.append(share_row)
+    keyboard_rows.append([types.InlineKeyboardButton(text=texts.BACK, callback_data='menu_referrals')])
+    keyboard = types.InlineKeyboardMarkup(inline_keyboard=keyboard_rows)
 
     await edit_or_answer_photo(
         callback,

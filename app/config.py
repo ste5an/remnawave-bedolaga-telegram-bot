@@ -451,6 +451,9 @@ class Settings(BaseSettings):
 
     REFERRAL_PROGRAM_ENABLED: bool = True
     REFERRAL_NOTIFICATIONS_ENABLED: bool = True
+    # Кнопки «Скопировать ссылку» (Bot API copy_text) и «Переслать» (t.me/share)
+    # на экране рефералов и под созданным приглашением.
+    REFERRAL_SHARE_BUTTONS_ENABLED: bool = False
 
     # Схема наград: 'legacy' — прежнее поведение на ключах REFERRAL_* выше,
     # 'levels' — таблица referral_reward_levels (деньги и/или дни, много уровней).

@@ -1120,6 +1120,8 @@
   "COUNTRY_NOT_AVAILABLE_PROMOGROUP": "❌ سرور برای گروه تخفیف شما در دسترس نیست",
   "CREATE_INVITE": "📝 ایجاد دعوت‌نامه",
   "CREATE_INVITE_BUTTON": "📝 ایجاد دعوت‌نامه",
+  "REFERRAL_COPY_LINK_BUTTON": "📋 کپی لینک",
+  "REFERRAL_SHARE_TEXT": "🎉 به سرویس VPN بپیوندید!",
   "CREATE_TICKET_BUTTON": "🎫 ایجاد تیکت",
   "CUSTOM_MINIAPP_URL_NOT_SET": "⚠ لینک مینی‌اپ تنظیم نشده",
   "DELETE_MESSAGE": "🗑 حذف",

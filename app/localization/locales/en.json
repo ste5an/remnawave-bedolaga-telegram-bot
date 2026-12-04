@@ -994,6 +994,8 @@
   "COUNTRY_NOT_AVAILABLE_PROMOGROUP": "❌ This server is not available for your promo group",
   "CREATE_INVITE": "📝 Create invite",
   "CREATE_INVITE_BUTTON": "📝 Create invite",
+  "REFERRAL_COPY_LINK_BUTTON": "📋 Copy link",
+  "REFERRAL_SHARE_TEXT": "🎉 Join the VPN service!",
   "CREATE_TICKET_BUTTON": "🎫 Create ticket",
   "CUSTOM_MINIAPP_URL_NOT_SET": "⚠ Custom mini-app link is not configured",
   "DELETE_MESSAGE": "🗑 Delete",

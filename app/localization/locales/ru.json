@@ -1120,6 +1120,8 @@
   "COUNTRY_NOT_AVAILABLE_PROMOGROUP": "❌ Сервер недоступен для вашей промогруппы",
   "CREATE_INVITE": "📝 Создать приглашение",
   "CREATE_INVITE_BUTTON": "📝 Создать приглашение",
+  "REFERRAL_COPY_LINK_BUTTON": "📋 Скопировать ссылку",
+  "REFERRAL_SHARE_TEXT": "🎉 Присоединяйся к VPN сервису!",
   "CREATE_TICKET_BUTTON": "🎫 Создать тикет",
   "CUSTOM_MINIAPP_URL_NOT_SET": "⚠ Кастомная ссылка для мини-приложения не настроена",
   "DELETE_MESSAGE": "🗑 Удалить",

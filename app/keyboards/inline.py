@@ -2577,10 +2577,43 @@ def get_autopay_notification_keyboard(subscription_id: int, language: str = DEFA
     )
 
 
-def get_referral_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyboardMarkup:
+def get_referral_share_row(referral_link: str | None, texts) -> list[InlineKeyboardButton]:
+    """[Copy link] [Share] row for a referral link; empty when disabled or no link."""
+    if not referral_link or not settings.REFERRAL_SHARE_BUTTONS_ENABLED:
+        return []
+
+    from urllib.parse import urlencode
+
+    share_query = urlencode(
+        {'url': referral_link, 'text': texts.t('REFERRAL_SHARE_TEXT', '🎉 Присоединяйся к VPN сервису!')}
+    )
+    row = [
+        InlineKeyboardButton(
+            text=texts.t('REFERRAL_SHARE_BUTTON', '📤 Поделиться'),
+            url=f'https://t.me/share/url?{share_query}',
+        )
+    ]
+    # CopyTextButton.text is limited to 256 characters by the Bot API.
+    if len(referral_link) <= 256:
+        row.insert(
+            0,
+            InlineKeyboardButton(
+                text=texts.t('REFERRAL_COPY_LINK_BUTTON', '📋 Скопировать ссылку'),
+                copy_text=types.CopyTextButton(text=referral_link),
+            ),
+        )
+    return row
+
+
+def get_referral_keyboard(language: str = DEFAULT_LANGUAGE, referral_link: str | None = None) -> InlineKeyboardMarkup:
     texts = get_texts(language)
 
-    keyboard = [
+    keyboard = []
+    share_row = get_referral_share_row(referral_link, texts)
+    if share_row:
+        keyboard.append(share_row)
+
+    keyboard += [
         [
             InlineKeyboardButton(
                 text=texts.t('CREATE_INVITE_BUTTON', '📝 Создать приглашение'), callback_data='referral_create_invite'
