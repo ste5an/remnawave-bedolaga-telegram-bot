@@ -53,6 +53,88 @@ async def _reward_tariff_names(db) -> dict[int, str]:
     return {row.id: row.name for row in result.all()}
 
 
+async def _compact_reward_lines(db, db_user: User, texts) -> list[str]:
+    """Reward lines for the compact referral screen, from the same settings as the full one."""
+    lines: list[str] = []
+    if settings.is_referral_levels_scheme():
+        from app.services.referral_reward_service import describe_active_levels, describe_referee_bonus
+
+        tariff_names = await _reward_tariff_names(db)
+        lines += [
+            f'• {line}'
+            for line in await describe_active_levels(
+                db, tariff_names=tariff_names, language=db_user.language, viewer=db_user
+            )
+        ]
+        referee_bonus = await describe_referee_bonus(
+            db, tariff_names=tariff_names, language=db_user.language, referrer=db_user
+        )
+        if referee_bonus:
+            lines.append(
+                texts.t(
+                    'REFERRAL_REWARD_NEW_USER_LEVELS',
+                    '• Новый пользователь дополнительно получает: <b>{bonus}</b>',
+                ).format(bonus=referee_bonus)
+            )
+        return lines
+
+    if settings.REFERRAL_INVITER_BONUS_KOPEKS > 0:
+        lines.append(
+            texts.t(
+                'REFERRAL_REWARD_INVITER',
+                '• Вы получаете при первом пополнении реферала: <b>{bonus}</b>',
+            ).format(bonus=texts.format_price(settings.REFERRAL_INVITER_BONUS_KOPEKS))
+        )
+    percent = get_effective_referral_commission_percent(db_user)
+    if percent:
+        lines.append(
+            texts.t(
+                'REFERRAL_REWARD_COMMISSION',
+                '• Комиссия с каждого пополнения реферала: <b>{percent}%</b>',
+            ).format(percent=percent)
+        )
+    if settings.REFERRAL_FIRST_TOPUP_BONUS_KOPEKS > 0:
+        lines.append(
+            texts.t(
+                'REFERRAL_REWARD_NEW_USER',
+                '• Новый пользователь дополнительно получает: <b>{bonus}</b> при первом пополнении от <b>{minimum}</b>',
+            ).format(
+                bonus=texts.format_price(settings.REFERRAL_FIRST_TOPUP_BONUS_KOPEKS),
+                minimum=texts.format_price(settings.REFERRAL_MINIMUM_TOPUP_KOPEKS),
+            )
+        )
+    return lines
+
+
+async def _show_compact_referral(callback, db_user: User, db, texts, summary: dict, bot_referral_link: str) -> None:
+    """Short referral screen of the compact menu (MAIN_MENU_COMPACT_ENABLED)."""
+    from app.keyboards.compact_menu import get_compact_referral_keyboard
+
+    parts = [texts.t('COMPACT_REFERRAL_TITLE', '👥 <b>Позовите друга</b>')]
+    reward_lines = await _compact_reward_lines(db, db_user, texts)
+    if reward_lines:
+        parts.append('\n'.join(reward_lines))
+    parts.append(
+        texts.t(
+            'COMPACT_REFERRAL_STATS',
+            '📊 <b>Ваши приглашения</b>\n├ Приглашено: <b>{invited}</b>\n└ Активных: <b>{active}</b>',
+        ).format(invited=summary['invited_count'], active=summary['active_referrals_count'])
+    )
+    parts.append(
+        texts.t(
+            'COMPACT_REFERRAL_LINK',
+            '🔗 <b>Ваша ссылка:</b>\n<code>{link}</code>\n<i>Нажмите на ссылку, чтобы скопировать</i>',
+        ).format(link=html_escape(bot_referral_link))
+    )
+
+    await edit_or_answer_photo(
+        callback,
+        '\n\n'.join(parts),
+        get_compact_referral_keyboard(bot_referral_link, db_user.language),
+    )
+    await callback.answer()
+
+
 async def show_referral_info(callback: types.CallbackQuery, db_user: User, db: AsyncSession):
     # Проверяем, включена ли реферальная программа
     if not settings.is_referral_program_enabled():
@@ -71,6 +153,10 @@ async def show_referral_info(callback: types.CallbackQuery, db_user: User, db: A
     bot_username = (await callback.bot.get_me()).username
     bot_referral_link = settings.get_bot_referral_link(db_user.referral_code, bot_username)
     cabinet_referral_link = settings.get_cabinet_referral_link(db_user.referral_code)
+
+    if settings.MAIN_MENU_COMPACT_ENABLED:
+        await _show_compact_referral(callback, db_user, db, texts, summary, bot_referral_link)
+        return
 
     referral_text = (
         texts.t('REFERRAL_PROGRAM_TITLE', '👥 <b>Реферальная программа</b>')

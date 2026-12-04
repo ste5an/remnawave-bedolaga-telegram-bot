@@ -7099,5 +7099,11 @@
   "COMPACT_PAY_PERIOD_BUTTON": "{icon} {period} — {price}",
   "COMPACT_PAY_PERIOD_DISCOUNT_BUTTON": "{icon} {period} — {price} ({per_month}/мес) · −{discount}%",
   "COMPACT_PAY_TITLE": "💳 <b>Оплата VPN</b>\n\nВыберите период подписки:",
+  "COMPACT_REFERRAL_COPY_BUTTON": "🔗 Скопировать ссылку",
+  "COMPACT_REFERRAL_HISTORY_BUTTON": "⭐ История наград",
+  "COMPACT_REFERRAL_LINK": "🔗 <b>Ваша ссылка:</b>\n<code>{link}</code>\n<i>Нажмите на ссылку, чтобы скопировать</i>",
+  "COMPACT_REFERRAL_SHARE_BUTTON": "📤 Переслать ссылку",
+  "COMPACT_REFERRAL_STATS": "📊 <b>Ваши приглашения</b>\n├ Приглашено: <b>{invited}</b>\n└ Активных: <b>{active}</b>",
+  "COMPACT_REFERRAL_TITLE": "👥 <b>Позовите друга</b>",
   "COMPACT_SUPPORT_BUTTON": "💬 Поддержка"
 }

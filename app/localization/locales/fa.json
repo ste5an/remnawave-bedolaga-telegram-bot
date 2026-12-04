@@ -7099,5 +7099,11 @@
   "COMPACT_PAY_PERIOD_BUTTON": "{icon} {period} — {price}",
   "COMPACT_PAY_PERIOD_DISCOUNT_BUTTON": "{icon} {period} — {price} ({per_month}/mo) · −{discount}%",
   "COMPACT_PAY_TITLE": "💳 <b>VPN payment</b>\n\nChoose a subscription period:",
+  "COMPACT_REFERRAL_COPY_BUTTON": "🔗 Copy link",
+  "COMPACT_REFERRAL_HISTORY_BUTTON": "⭐ Reward history",
+  "COMPACT_REFERRAL_LINK": "🔗 <b>Your link:</b>\n<code>{link}</code>\n<i>Tap the link to copy it</i>",
+  "COMPACT_REFERRAL_SHARE_BUTTON": "📤 Share link",
+  "COMPACT_REFERRAL_STATS": "📊 <b>Your invitations</b>\n├ Invited: <b>{invited}</b>\n└ Active: <b>{active}</b>",
+  "COMPACT_REFERRAL_TITLE": "👥 <b>Invite a friend</b>",
   "COMPACT_SUPPORT_BUTTON": "💬 Support"
 }

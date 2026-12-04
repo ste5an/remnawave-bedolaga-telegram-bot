@@ -9,7 +9,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from urllib.parse import urlencode
 
+from aiogram import types
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from app.config import settings
@@ -354,3 +356,63 @@ def get_no_subscription_keyboard(language: str = DEFAULT_LANGUAGE) -> InlineKeyb
             _back_to_profile(texts),
         ]
     )
+
+
+# ---------------------------------------------------------------- рефералы
+
+
+def get_compact_referral_keyboard(
+    referral_link: str, language: str = DEFAULT_LANGUAGE, *, show_history: bool = True
+) -> InlineKeyboardMarkup:
+    texts = get_texts(language)
+    share_query = urlencode(
+        {'url': referral_link, 'text': texts.t('REFERRAL_SHARE_TEXT', '🎉 Присоединяйся к VPN сервису!')}
+    )
+    rows: list[list[InlineKeyboardButton]] = [
+        [
+            InlineKeyboardButton(
+                text=texts.t('COMPACT_REFERRAL_SHARE_BUTTON', '📤 Переслать ссылку'),
+                url=f'https://t.me/share/url?{share_query}',
+                style='primary',
+            )
+        ]
+    ]
+    # CopyTextButton.text — не длиннее 256 символов.
+    if len(referral_link) <= 256:
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=texts.t('COMPACT_REFERRAL_COPY_BUTTON', '🔗 Скопировать ссылку'),
+                    copy_text=types.CopyTextButton(text=referral_link),
+                )
+            ]
+        )
+    if show_history:
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=texts.t('COMPACT_REFERRAL_HISTORY_BUTTON', '⭐ История наград'),
+                    callback_data='referral_analytics',
+                )
+            ]
+        )
+    if settings.is_referral_reward_kind_choice_enabled() or settings.is_referral_days_target_choice_enabled():
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=texts.t('REFERRAL_REWARD_SETTINGS_BUTTON', '⚙️ Настройки наград'),
+                    callback_data='referral_reward_settings',
+                )
+            ]
+        )
+    if settings.is_referral_withdrawal_enabled():
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=texts.t('REFERRAL_WITHDRAWAL_BUTTON', '💸 Запросить вывод'),
+                    callback_data='referral_withdrawal',
+                )
+            ]
+        )
+    rows.append(_back_to_profile(texts))
+    return InlineKeyboardMarkup(inline_keyboard=rows)

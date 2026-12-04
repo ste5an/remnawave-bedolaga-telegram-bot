@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 import app.handlers.compact_menu as cm
+import app.handlers.referral as ref
 from app.config import settings
 from app.handlers.menu import build_compact_status_hint
 from app.keyboards import compact_menu as kb, inline
@@ -352,3 +353,47 @@ def test_handlers_registered_for_every_compact_callback():
     dp = MagicMock()
     cm.register_handlers(dp)
     assert dp.callback_query.register.call_count == 6
+
+
+# ---------------------------------------------------------------- referral
+
+
+async def test_compact_referral_screen(monkeypatch):
+    shown = {}
+
+    async def fake_edit(callback, text, keyboard, *args, **kwargs):
+        shown['text'] = text
+        shown['keyboard'] = keyboard
+
+    async def fake_summary(db, user_id):
+        return {'invited_count': 4, 'active_referrals_count': 2}
+
+    monkeypatch.setattr(ref, 'edit_or_answer_photo', fake_edit)
+    monkeypatch.setattr(ref, 'get_user_referral_summary', fake_summary)
+    monkeypatch.setattr(
+        type(ref.settings), 'get_bot_referral_link', lambda self, code, bot: 'https://t.me/bot?start=ref_X'
+    )
+    monkeypatch.setattr(type(ref.settings), 'get_cabinet_referral_link', lambda self, code: None)
+    monkeypatch.setattr(settings, 'REFERRAL_REWARD_SCHEME', 'legacy')
+    monkeypatch.setattr(settings, 'REFERRAL_INVITER_BONUS_KOPEKS', 10000)
+    monkeypatch.setattr(settings, 'REFERRAL_FIRST_TOPUP_BONUS_KOPEKS', 0)
+    monkeypatch.setattr(settings, 'REFERRAL_COMMISSION_PERCENT', 0)
+    monkeypatch.setattr(settings, 'REFERRAL_WITHDRAWAL_ENABLED', False)
+    monkeypatch.setattr(ref, 'get_effective_referral_commission_percent', lambda user: 0)
+
+    callback = _callback()
+    callback.bot.get_me = AsyncMock(return_value=SimpleNamespace(username='bot'))
+    user = SimpleNamespace(id=1, referral_code='X', language='ru')
+    await ref.show_referral_info(callback, user, None)
+
+    text = shown['text']
+    assert 'Позовите друга' in text
+    assert '├ Приглашено: <b>4</b>' in text and '└ Активных: <b>2</b>' in text
+    assert '<code>https://t.me/bot?start=ref_X</code>' in text
+    assert 'Нажмите на ссылку' in text
+    assert '100 ₽' in text
+    rows = shown['keyboard'].inline_keyboard
+    assert rows[0][0].url.startswith('https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fbot')
+    assert rows[1][0].copy_text.text == 'https://t.me/bot?start=ref_X'
+    assert rows[2][0].callback_data == 'referral_analytics'
+    assert rows[-1][0].callback_data == 'back_to_menu'
