@@ -396,6 +396,7 @@ async def test_compact_referral_screen(monkeypatch):
     assert '100 ₽' in text
     rows = shown['keyboard'].inline_keyboard
     assert rows[0][0].url.startswith('https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fbot')
+    assert '+' not in rows[0][0].url
     assert rows[1][0].copy_text.text == 'https://t.me/bot?start=ref_X'
     assert rows[2][0].callback_data == 'referral_analytics'
     assert rows[-1][0].callback_data == 'back_to_menu'

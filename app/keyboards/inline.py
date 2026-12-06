@@ -2608,10 +2608,11 @@ def get_referral_share_row(referral_link: str | None, texts) -> list[InlineKeybo
     if not referral_link or not settings.REFERRAL_SHARE_BUTTONS_ENABLED:
         return []
 
-    from urllib.parse import urlencode
+    from urllib.parse import quote, urlencode
 
     share_query = urlencode(
-        {'url': referral_link, 'text': texts.t('REFERRAL_SHARE_TEXT', '🎉 Присоединяйся к VPN сервису!')}
+        {'url': referral_link, 'text': texts.t('REFERRAL_SHARE_TEXT', '🎉 Присоединяйся к VPN сервису!')},
+        quote_via=quote,
     )
     row = [
         InlineKeyboardButton(

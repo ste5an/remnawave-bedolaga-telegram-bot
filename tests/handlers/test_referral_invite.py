@@ -85,6 +85,8 @@ async def test_create_invite_message_share_buttons(monkeypatch):
     assert copy_button.copy_text.text == 'https://t.me/bot?start=ref_X'
     assert share_button.text == '📤 Поделиться'
     assert share_button.url.startswith('https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fbot%3Fstart%3Dref_X&text=')
+    # Spaces must be %20: Telegram shows a '+' literally in the shared text.
+    assert '+' not in share_button.url
     assert rows[-1][0].callback_data == 'menu_referrals'
     # The copyable <code> invite text is unchanged.
     assert '<code>https://t.me/bot?start=ref_X</code>' in captured['text']

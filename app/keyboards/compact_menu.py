@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from aiogram import types
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -369,7 +369,8 @@ def get_compact_referral_keyboard(
 ) -> InlineKeyboardMarkup:
     texts = get_texts(language)
     share_query = urlencode(
-        {'url': referral_link, 'text': texts.t('REFERRAL_SHARE_TEXT', '🎉 Присоединяйся к VPN сервису!')}
+        {'url': referral_link, 'text': texts.t('REFERRAL_SHARE_TEXT', '🎉 Присоединяйся к VPN сервису!')},
+        quote_via=quote,
     )
     rows: list[list[InlineKeyboardButton]] = [
         [
